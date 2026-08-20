@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="在浏览器本地对齐并融合多张人脸，生成自然的平均脸。照片不会上传服务器。" />
+    <meta name="theme-color" content="#f3efe6" />
+    <title>MixFace — 平均脸实验室</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://storage.googleapis.com" crossorigin />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <header class="site-header shell">
+      <a class="brand" href="#top" aria-label="MixFace 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <i></i><i></i>
+        </span>
+        <span>MIXFACE</span>
+      </a>
+      <div class="privacy-pill">
+        <span class="pulse-dot"></span>
+        照片仅在本机处理
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero shell">
+        <div class="eyebrow"><span>01</span> AVERAGE FACE STUDIO</div>
+        <div class="hero-grid">
+          <h1>很多张脸，<br /><em>一个答案。</em></h1>
+          <div class="hero-copy">
+            <p>上传 2–12 张正脸照片。我们会在你的浏览器中识别人脸、校准五官并融合成一张平均脸。</p>
+            <a href="#studio" class="text-link">开始实验 <span>↘</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section id="studio" class="studio shell">
+        <div class="workspace">
+          <aside class="control-panel">
+            <div class="panel-heading">
+              <span class="step-number">01</span>
+              <div>
+                <p class="kicker">INPUT</p>
+                <h2>选择面孔</h2>
+              </div>
+              <span id="file-count" class="file-count">0 / 12</span>
+            </div>
+
+            <label id="drop-zone" class="drop-zone" for="file-input">
+              <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none"><path d="M16 22V7m0 0-6 6m6-6 6 6M7 20v5h18v-5" /></svg>
+              </span>
+              <strong>拖放照片到这里</strong>
+              <span>或点击浏览文件</span>
+              <small>JPG / PNG / WEBP · 单张不超过 15 MB</small>
+            </label>
+
+            <div id="empty-hint" class="empty-hint">
+              <div class="hint-faces" aria-hidden="true"><span></span><span></span><span></span></div>
+              <p>至少需要 2 张照片</p>
+            </div>
+
+            <div id="preview-list" class="preview-list" aria-live="polite"></div>
+
+            <div class="photo-tips">
+              <p class="kicker">照片建议</p>
+              <ul>
+                <li><span>✓</span> 单人、正面、光线均匀</li>
+                <li><span>✓</span> 五官清楚且无遮挡</li>
+                <li><span>×</span> 避免大角度侧脸与墨镜</li>
+              </ul>
+            </div>
+
+            <button id="generate-button" class="primary-button" type="button" disabled>
+              <span>生成平均脸</span>
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
+            </button>
+          </aside>
+
+          <section class="result-panel" aria-labelledby="result-title">
+            <div class="result-topbar">
+              <div class="panel-heading">
+                <span class="step-number">02</span>
+                <div>
+                  <p class="kicker">OUTPUT</p>
+                  <h2 id="result-title">平均脸</h2>
+                </div>
+              </div>
+              <span id="result-state" class="result-state">等待照片</span>
+            </div>
+
+            <div id="result-stage" class="result-stage">
+              <canvas id="result-canvas" width="720" height="720" aria-label="生成的平均脸"></canvas>
+              <div id="result-placeholder" class="result-placeholder">
+                <div class="face-map" aria-hidden="true">
+                  <svg viewBox="0 0 280 340" fill="none">
+                    <path d="M51 92c15-47 48-73 89-73 43 0 76 27 90 75 9 30 5 91-7 135-13 48-46 87-83 87-39 0-72-39-84-88-11-43-15-104-5-136Z" />
+                    <path d="M80 123c18-12 39-12 56 0M145 123c17-12 38-12 55 0M139 129v69l-18 12 19 8M104 247c21 17 51 17 72 0" />
+                    <g class="points"><circle cx="80" cy="123" r="3"/><circle cx="136" cy="123" r="3"/><circle cx="145" cy="123" r="3"/><circle cx="200" cy="123" r="3"/><circle cx="139" cy="129" r="3"/><circle cx="121" cy="210" r="3"/><circle cx="140" cy="218" r="3"/><circle cx="104" cy="247" r="3"/><circle cx="176" cy="247" r="3"/></g>
+                  </svg>
+                </div>
+                <p>你的平均脸会出现在这里</p>
+                <span>添加照片，然后开始融合</span>
+              </div>
+              <div id="processing-overlay" class="processing-overlay" hidden>
+                <div class="scanner"><span></span></div>
+                <p id="processing-label">正在准备人脸模型…</p>
+                <div class="progress-track"><i id="progress-bar"></i></div>
+                <small id="progress-detail">第一次运行需要下载约 4 MB 模型</small>
+              </div>
+            </div>
+
+            <div id="result-actions" class="result-actions" hidden>
+              <div>
+                <p id="result-summary">已融合 0 张照片</p>
+                <span>720 × 720 PNG</span>
+              </div>
+              <button id="reset-button" class="secondary-button" type="button">重新生成</button>
+              <a id="download-button" class="download-button" href="#" download="mixface.png">
+                下载图片
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" /></svg>
+              </a>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="process shell">
+        <div class="section-heading">
+          <p class="eyebrow"><span>03</span> HOW IT WORKS</p>
+          <h2>不是简单叠加。<br />每张脸都先被认真对齐。</h2>
+        </div>
+        <div class="process-grid">
+          <article><span>01</span><div class="process-icon detect"></div><h3>识别人脸</h3><p>检测面部轮廓与五官关键点，只选取照片中的主要人脸。</p></article>
+          <article><span>02</span><div class="process-icon align"></div><h3>几何校准</h3><p>根据眼睛位置统一旋转、缩放，并计算所有面孔的平均结构。</p></article>
+          <article><span>03</span><div class="process-icon blend"></div><h3>网格融合</h3><p>通过三角网格逐区变形后均匀混合，保留共同的面部特征。</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer shell">
+      <a class="brand footer-brand" href="#top"><span class="brand-mark"><i></i><i></i></span><span>MIXFACE</span></a>
+      <p>一次关于共同特征的视觉实验。</p>
+      <a href="https://github.com/Zqzqzqzqzqzqz/mix-face" target="_blank" rel="noreferrer">查看源代码 ↗</a>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
