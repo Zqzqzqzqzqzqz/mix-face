@@ -1,5 +1,9 @@
 export const OUTPUT_SIZE = 720;
 
+export function uploadLimitForHostname(hostname) {
+  return ["localhost", "127.0.0.1", "::1"].includes(hostname) ? Infinity : 15;
+}
+
 export function similarityFromEyes(leftEye, rightEye, targetLeft, targetRight) {
   const sourceDx = rightEye.x - leftEye.x;
   const sourceDy = rightEye.y - leftEye.y;

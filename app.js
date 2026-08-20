@@ -1,7 +1,8 @@
 import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/+esm";
-import { OUTPUT_SIZE, similarityFromEyes, transformPoint, averagePointSets, delaunay, affineFromTriangles } from "./core.js";
+import { OUTPUT_SIZE, similarityFromEyes, transformPoint, averagePointSets, delaunay, affineFromTriangles, uploadLimitForHostname } from "./core.js";
 
-const MAX_FILES = 12;
+const MAX_FILES = uploadLimitForHostname(window.location.hostname);
+const IS_LOCAL_MODE = !Number.isFinite(MAX_FILES);
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
 const MAX_INPUT_EDGE = 1600;
 const LANDMARK_COUNT = 468;
@@ -13,6 +14,8 @@ const BOUNDARY_POINTS = [
 
 const elements = {
   fileInput: document.querySelector("#file-input"),
+  modeLabel: document.querySelector("#mode-label"),
+  uploadDescription: document.querySelector("#upload-description"),
   dropZone: document.querySelector("#drop-zone"),
   fileCount: document.querySelector("#file-count"),
   emptyHint: document.querySelector("#empty-hint"),
@@ -45,7 +48,7 @@ function showToast(message) {
 }
 
 function updateUI() {
-  elements.fileCount.textContent = `${files.length} / ${MAX_FILES}`;
+  elements.fileCount.textContent = `${files.length} / ${IS_LOCAL_MODE ? "∞" : MAX_FILES}`;
   elements.emptyHint.hidden = files.length > 0;
   elements.generateButton.disabled = files.length < 2 || busy;
   elements.previewList.innerHTML = "";
@@ -72,10 +75,11 @@ function updateUI() {
 }
 
 function addFiles(inputFiles) {
-  const available = MAX_FILES - files.length;
+  const available = IS_LOCAL_MODE ? Infinity : MAX_FILES - files.length;
   if (available <= 0) return showToast(`最多只能选择 ${MAX_FILES} 张照片`);
   const accepted = [];
-  for (const file of [...inputFiles].slice(0, available)) {
+  const selectedFiles = IS_LOCAL_MODE ? [...inputFiles] : [...inputFiles].slice(0, available);
+  for (const file of selectedFiles) {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
       showToast(`${file.name} 不是支持的图片格式`);
       continue;
@@ -87,7 +91,7 @@ function addFiles(inputFiles) {
     accepted.push({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file), status: "idle" });
   }
   files.push(...accepted);
-  if (inputFiles.length > available) showToast(`已保留前 ${MAX_FILES} 张照片`);
+  if (!IS_LOCAL_MODE && inputFiles.length > available) showToast(`已保留前 ${MAX_FILES} 张照片`);
   updateUI();
 }
 
@@ -296,4 +300,8 @@ elements.dropZone.addEventListener("drop", (event) => addFiles(event.dataTransfe
 elements.generateButton.addEventListener("click", generateAverageFace);
 elements.resetButton.addEventListener("click", generateAverageFace);
 
+elements.modeLabel.textContent = IS_LOCAL_MODE ? "本地模式 · 照片数量不限" : "照片仅在本机处理";
+elements.uploadDescription.textContent = IS_LOCAL_MODE
+  ? "上传至少 2 张正脸照片，数量不限。程序会在本机浏览器中识别人脸、校准五官并融合成一张平均脸。"
+  : "上传 2–15 张正脸照片。程序会在你的浏览器中识别人脸、校准五官并融合成一张平均脸。";
 updateUI();
