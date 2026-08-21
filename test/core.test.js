@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { affineFromTriangles, averagePointSets, delaunay, similarityFromEyes, transformPoint, uploadLimitForHostname } from "../core.js";
 
-test("uses an unlimited local upload limit and 15 on hosted sites", () => {
+test("uses an unlimited local upload limit and 100 on hosted sites", () => {
   assert.equal(uploadLimitForHostname("localhost"), Infinity);
   assert.equal(uploadLimitForHostname("127.0.0.1"), Infinity);
-  assert.equal(uploadLimitForHostname("zqzqzqzqzqzqz.github.io"), 15);
+  assert.equal(uploadLimitForHostname("zqzqzqzqzqzqz.github.io"), 100);
 });
 
 test("similarity transform maps both eye anchors", () => {

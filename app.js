@@ -303,5 +303,5 @@ elements.resetButton.addEventListener("click", generateAverageFace);
 elements.modeLabel.textContent = IS_LOCAL_MODE ? "本地模式 · 照片数量不限" : "照片仅在本机处理";
 elements.uploadDescription.textContent = IS_LOCAL_MODE
   ? "上传至少 2 张正脸照片，数量不限。程序会在本机浏览器中识别人脸、校准五官并融合成一张平均脸。"
-  : "上传 2–15 张正脸照片。程序会在你的浏览器中识别人脸、校准五官并融合成一张平均脸。";
+  : `上传 2–${MAX_FILES} 张正脸照片。程序会在你的浏览器中识别人脸、校准五官并融合成一张平均脸。`;
 updateUI();

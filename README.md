@@ -5,7 +5,7 @@
 ## 特点
 
 - 照片不上传服务器，所有处理在浏览器内完成
-- 本地 `localhost` 模式不限制照片数量；GitHub Pages 最多 15 张
+- 本地 `localhost` 模式不限制照片数量；GitHub Pages 最多 100 张
 - 支持 JPG、PNG、WEBP 和拖拽上传
 - 自动跳过未检测到清晰正脸的图片
 - 输出 720 × 720 PNG，可一键下载
